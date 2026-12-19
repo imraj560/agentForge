@@ -39,6 +39,18 @@ async function testRecommendation() {
     analysis,
   });
 
+  /**Below is an example of generated action recommendatoin for my referral */
+
+    //   {
+    //   actionType: "inspect_api_logs",
+    //   proposedAction: "Inspect logs across affected API instances.",
+    //   rationale: "API requests are intermittently returning 429 errors.",
+    //   basedOnEvidence: [
+    //     "Multiple API instances are returning HTTP 429 errors."
+    //   ],
+    //   requiresHumanApproval: false
+    // }
+
   const recommendation = result.recommendation;
 
   console.log("\nRecommendation:");

@@ -1,7 +1,7 @@
 
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
-import { searchEngineeringKnowledge } from "./retriever";
+import { searchEngineeringKnowledge } from "../retriever";
 
 export const searchEngineeringDocs = tool(
   async ({ query }) => {
