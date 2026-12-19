@@ -25,7 +25,7 @@ import {
 } from "./state";
 
 
-import { tools } from "./tools";
+import { tools } from "./tools/tools";
 
 import { buildInvestigationContext } from "./context";
 import { executeSimulatedAction } from "./actionExecutor";
@@ -141,7 +141,7 @@ Distinguish observations from hypotheses.
 const routeAfterInvestigation = (
   state: typeof State.State
 ) => {
-  const lastMessage = state.messages.at(-1);
+  const lastMessage = state.messages.at(-1);//prevents us from acessing undefined
 
   if (
     lastMessage &&
@@ -155,45 +155,8 @@ const routeAfterInvestigation = (
   return "analyze";
 };
 
+/**Name of tool Node */
 const toolNode = new ToolNode(tools);
-
-
-function verifyEvidenceSources(
-  analysis: InvestigationAnalysis,
-  messages: BaseMessage[]
-): InvestigationAnalysis {
-  const availableSources = new Set<string>();
-
-  for (const message of messages) {
-    const content =
-      typeof message.content === "string"
-        ? message.content
-        : JSON.stringify(message.content);
-
-    // Match source paths returned by the RAG tool.
-    const sourceMatches = content.match(
-      /docs\/[a-zA-Z0-9_-]+\.md/g
-    );
-
-    sourceMatches?.forEach((source) => availableSources.add(source));
-
-    // Recognize the source label returned by the mock-log tool.
-    if (content.includes("mock_logs")) {
-      availableSources.add("mock_logs");
-    }
-  }
-
-  return {
-    ...analysis,
-    evidence: analysis.evidence.map((item) => ({
-      ...item,
-      source: availableSources.has(item.source)
-        ? item.source
-        : "UNVERIFIED_SOURCE",
-    })),
-  };
-}
-
 
 const analyze = async (state: typeof State.State) => {
   const result = await structuredModel.invoke([
@@ -232,6 +195,44 @@ Never invent sources, logs, or confirmed root causes.
     return { analysis: verifiedResult };
     
     };
+
+
+function verifyEvidenceSources(
+  analysis: InvestigationAnalysis,
+  messages: BaseMessage[]
+): InvestigationAnalysis {
+  const availableSources = new Set<string>();
+
+  for (const message of messages) {
+    const content =
+      typeof message.content === "string"
+        ? message.content
+        : JSON.stringify(message.content);
+
+    // Match source paths returned by the RAG tool.
+    const sourceMatches = content.match(
+      /docs\/[a-zA-Z0-9_-]+\.md/g
+    );
+
+    sourceMatches?.forEach((source) => availableSources.add(source));
+
+    // Recognize the source label returned by the mock-log tool.
+    if (content.includes("mock_logs")) {
+      availableSources.add("mock_logs");
+    }
+  }
+
+  return {
+    ...analysis,
+    evidence: analysis.evidence.map((item) => ({
+      ...item,
+      source: availableSources.has(item.source)
+        ? item.source
+        : "UNVERIFIED_SOURCE",
+    })),
+  };
+}
+
 
   export const recommendAction = async (state: {
     userMessage: string;
